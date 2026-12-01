@@ -1,7 +1,13 @@
 /*
  * producer_consumer.c
  * Masalah Producer-Consumer (bounded buffer) dengan semafor POSIX.
+ * Sistem Operasi IN3402 - Minggu 6 (padanan slide 15, 16, 17).
  *
+ * Kompilasi (urutan BENAR, sesuai slide 15-16):
+ *   gcc -Wall -pthread producer_consumer.c -o pc_benar
+ *
+ * Kompilasi (urutan SALAH, untuk demo deadlock):
+ *   gcc -Wall -pthread -DURUTAN_SALAH producer_consumer.c -o pc_salah
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,13 +15,13 @@
 #include <semaphore.h>
 #include <unistd.h>
 
-#define N                5    /* jumlah slot penyangga          */
+#define N                5    /* jumlah slot buffer          */
 #define JML_PRODUSEN     2
 #define JML_KONSUMEN     2
 #define ITEM_PER_THREAD  6    /* tiap produsen/konsumen: 6 item */
 
-/* ---- penyangga bersama (data bersama = bagian kritis) ---- */
-int penyangga[N];
+/* ---- buffer bersama (data bersama = bagian kritis) ---- */
+int buffer[N];
 int masuk  = 0;               /* indeks tempat produsen menulis */
 int keluar = 0;               /* indeks tempat konsumen mengambil */
 
@@ -42,7 +48,7 @@ void *produsen(void *arg) {
         sem_wait(&mutex);                 /* (2) kunci DULU  <-- SALAH */
         sem_wait(&empty);                 /* (1) baru tunggu slot      */
 #endif
-        penyangga[masuk] = item;          /* tambahkan item */
+        buffer[masuk] = item;          /* tambahkan item */
         printf("Produsen %d  menaruh  %3d  di slot %d\n", id, item, masuk);
         masuk = (masuk + 1) % N;
         total_produksi += item;
@@ -63,7 +69,7 @@ void *konsumen(void *arg) {
         sem_wait(&mutex);                 /* (2) kunci DULU  <-- SALAH */
         sem_wait(&full);                  /* (1) baru tunggu item      */
 #endif
-        int item = penyangga[keluar];     /* ambil item */
+        int item = buffer[keluar];     /* ambil item */
         printf("    Konsumen %d mengambil %3d dari slot %d\n", id, item, keluar);
         keluar = (keluar + 1) % N;
         total_konsumsi += item;
@@ -88,7 +94,7 @@ int main(void) {
 #else
     printf("== MODE URUTAN BENAR: tunggu ketersediaan dulu, baru kunci ==\n");
 #endif
-    printf("Penyangga %d slot, %d produsen, %d konsumen\n\n",
+    printf("Buffer %d slot, %d produsen, %d konsumen\n\n",
            N, JML_PRODUSEN, JML_KONSUMEN);
 
     for (int i = 0; i < JML_KONSUMEN; i++) {
