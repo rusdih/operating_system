@@ -1,7 +1,6 @@
 /*
  * producer_consumer.c
  * Masalah Producer-Consumer (bounded buffer) dengan semafor POSIX.
- * Sistem Operasi IN3402 - Minggu 6 (padanan slide 15, 16, 17).
  *
  * Kompilasi (urutan BENAR, sesuai slide 15-16):
  *   gcc -Wall -pthread producer_consumer.c -o pc_benar
